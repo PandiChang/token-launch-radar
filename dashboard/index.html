@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — Expected-Value Board</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="40" height="40">
+        <circle cx="24" cy="24" r="21" fill="none" stroke="#2dd4bf" stroke-width="2"/>
+        <circle cx="24" cy="24" r="13" fill="none" stroke="#134e4a" stroke-width="2"/>
+        <circle cx="24" cy="24" r="5" fill="none" stroke="#134e4a" stroke-width="2"/>
+        <line x1="24" y1="24" x2="40" y2="10" stroke="#2dd4bf" stroke-width="2"/>
+        <circle cx="33" cy="29" r="3" fill="#f59e0b"/>
+        <circle cx="16" cy="17" r="2.4" fill="#38bdf8"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Token Launch Radar</h1>
+      <p class="tag">Pre-token protocols ranked by <strong>expected launch value</strong> — value &times; launch odds, with the range shown, a farm budget and a verdict on every row.</p>
+    </div>
+  </div>
+  <div class="accounting" id="accounting" aria-label="Snapshot accounting"></div>
+  <details class="method">
+    <summary>How the model prices a launch (radar-ev1)</summary>
+    <p>Every figure is computed from the sealed DefiLlama snapshot itself — no hand-kept list of names.
+    A protocol's <em>raw value</em> is its TVL times the median market-cap/TVL multiple of token-bearing
+    protocols in its own category, shrunk toward the market median when the category has few comparables.
+    A bounded <em>momentum tilt</em> (at most &plusmn;20%) then follows its 7-day TVL change: growing into a
+    launch counts for something, shrinking counts against it, and one noisy week never swamps the rest.
+    Its <em>launch odds</em> are the empirical share of like-aged protocols that already record a token,
+    adjusted for how its category behaves. <strong>Implied value = TVL &times; multiple &times; momentum &times; odds</strong>.
+    The range beside each value is the P25–P75 band of the category's comparables: when the band is wide,
+    the honest answer is a range, not a point. A protocol "records no token" in the snapshot — that is
+    DefiLlama's record, not proof it has none.</p>
+  </details>
+</header>
+
+<nav class="controls" aria-label="Filters">
+  <div class="chips" role="group" aria-label="Verdict filter">
+    <button class="chip active" data-verdict="all">All rows</button>
+    <button class="chip farm" data-verdict="farm">Farm now</button>
+    <button class="chip watch" data-verdict="watch">Watch</button>
+    <button class="chip skip" data-verdict="skip">Skip</button>
+  </div>
+  <label>Category
+    <select id="category"><option value="">All categories</option></select>
+  </label>
+  <label>Chain
+    <select id="chain"><option value="">All chains</option></select>
+  </label>
+  <label>Sort
+    <select id="sort">
+      <option value="implied">Expected value</option>
+      <option value="odds">Launch odds</option>
+      <option value="tvl">TVL</option>
+      <option value="raw">Raw value (no odds)</option>
+    </select>
+  </label>
+  <label class="search">Search
+    <input id="search" type="search" placeholder="protocol name or slug">
+  </label>
+  <span class="count" id="count"></span>
+</nav>
+
+<main>
+  <section class="detail" id="detail" hidden></section>
+  <table class="board">
+    <thead>
+      <tr>
+        <th class="num">#</th><th>Protocol</th><th>Category</th><th class="num">TVL</th>
+        <th class="num">7d</th><th class="num">Odds</th><th class="num">Expected value</th>
+        <th>Range (P25–P75)</th><th>Verdict</th><th class="num">Farm budget</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <section class="excluded">
+    <h2>Why the rest of the snapshot is not ranked</h2>
+    <p id="live-note"></p>
+    <p id="excluded-note"></p>
+    <div class="excluded-list" id="excluded-list"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Data: DefiLlama protocol snapshot, sealed <span id="asof"></span> (758 protocols at $5M+ TVL).
+  Values are this model's claims about launches that may never happen — not prices, not advice.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
