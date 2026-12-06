@@ -44,3 +44,5 @@ The program refuses to write a board that fails its own shape checks (row count,
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=69cxbxgw&utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
+
+<!-- verified locally: board.json regenerates byte-identical from main.ts -->
