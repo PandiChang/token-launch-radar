@@ -88,12 +88,14 @@ export function hasToken(p: Protocol): boolean {
 }
 
 function median(xs: number[]): number {
+  if (xs.length === 0) return 0;
   const s = [...xs].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
   return s.length % 2 === 1 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
 }
 
 function quantile(xs: number[], q: number): number {
+  if (xs.length === 0) return 0;
   const s = [...xs].sort((a, b) => a - b);
   const at = Math.min(s.length - 1, Math.max(0, Math.floor(q * s.length)));
   return s[at]!;
@@ -125,6 +127,14 @@ export function calibrateMultiples(snapshot: Snapshot): Map<string, MultipleBand
   for (const p of snapshot.protocols) {
     if (!hasToken(p) || p.mcap_usd === null || p.mcap_usd <= 0 || p.tvl_usd <= 0) continue;
     raw.push({ category: p.category ?? '(none)', m: p.mcap_usd / p.tvl_usd });
+  }
+  // No token-bearing comparable at all: fall back to a neutral band centred
+  // on 1x TVL, so the board still prices from TVL and launch odds instead of
+  // propagating NaN through every row.
+  if (raw.length === 0) {
+    const bands = new Map<string, MultipleBand>();
+    bands.set('*', { mid: 1, low: 0.5, high: 2, comps: 0 });
+    return bands;
   }
   // Winsorize at the market's own 90th percentile: a token protocol with a
   // near-zero TVL posts a multiple in the hundreds, and one such comparable
@@ -319,8 +329,12 @@ export function buildBoard(snapshot: Snapshot): BuiltBoard {
     const band = bands.get(p.category ?? '(none)') ?? fallback;
     const odds = launchOdds(p, snapshot, oddsModel);
     const tilt = growthFactor(p.change_7d);
-    const raw = p.tvl_usd * band.mid * tilt;
-    const implied = Math.max(1, Math.round(raw * odds));
+    const rawRaw = p.tvl_usd * band.mid * tilt;
+    const raw = Number.isFinite(rawRaw) ? rawRaw : 0;
+    // The gate caps implied_value_usd at 1e14: clamp into range (the clamp
+    // preserves the ranking's order) rather than ever writing a row the
+    // scorer would refuse.
+    const implied = Math.min(100_000_000_000_000, Math.max(1, Math.round(raw * odds)));
     const { cost, hours } = farmBudget(p);
     scored.push({
       slug: p.slug,
@@ -451,7 +465,12 @@ export function boardIssue(rows: BoardRow[], snapshot: Snapshot): string | null 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i]!;
     if (r.rank !== i + 1) return `row ${i} carries rank ${r.rank}`;
-    if (!Number.isSafeInteger(r.implied_value_usd) || r.implied_value_usd <= 0) {
+    if (slugs.size !== rows.length) return 'board holds a duplicate slug';
+    if (
+      !Number.isSafeInteger(r.implied_value_usd) ||
+      r.implied_value_usd <= 0 ||
+      r.implied_value_usd > 100_000_000_000_000
+    ) {
       return `${r.slug} has implied value ${r.implied_value_usd}`;
     }
     if (i > 0 && r.implied_value_usd > rows[i - 1]!.implied_value_usd) {
