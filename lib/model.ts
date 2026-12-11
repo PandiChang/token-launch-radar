@@ -160,7 +160,11 @@ export function calibrateMultiples(snapshot: Snapshot): Map<string, MultipleBand
       comps: xs.length,
     });
   }
-  bands.set('*', { ...g, comps: all.length });
+  // The market-wide fallback band carries comps 0, not all.length: a row
+  // priced from it has no comparables in its own category, and the board
+  // must say so (confidence low, "no category comparables") instead of
+  // dressing the fallback up as 128 category comparables.
+  bands.set('*', { ...g, comps: 0 });
   return bands;
 }
 
@@ -278,7 +282,10 @@ function farmBudget(p: Protocol): { cost: number; hours: number } {
   else if (c.includes('dex') || c.includes('derivative') || c.includes('perpetual')) { cost = 200; hours = 2; }
   else if (c.includes('yield') || c.includes('farm')) { cost = 150; hours = 1; }
   else if (c.includes('bridge')) { cost = 60; hours = 0.5; }
-  cost += 15 * Math.max(0, p.chains.length - 1);
+  // One chain is enough to qualify a wallet (the farm plan says so), so the
+  // multi-chain add-on is capped: uncapped, a 45-chain protocol suggested a
+  // $740 budget for a position the plan itself runs on a single chain.
+  cost += 15 * Math.min(2, Math.max(0, p.chains.length - 1));
   if (p.tvl_usd >= 1_000_000_000) cost += 50;
   return { cost, hours };
 }

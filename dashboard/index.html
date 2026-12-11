@@ -29,11 +29,15 @@
     <summary>How the model prices a launch (radar-ev1)</summary>
     <p>Every figure is computed from the sealed DefiLlama snapshot itself — no hand-kept list of names.
     A protocol's <em>raw value</em> is its TVL times the median market-cap/TVL multiple of token-bearing
-    protocols in its own category, shrunk toward the market median when the category has few comparables.
+    protocols in its own category that carry a market cap (128 of the 416 that record a token), with
+    multiples winsorized at the market's 90th percentile so one near-zero-TVL outlier cannot price a
+    whole category, and shrunk toward the market median when the category has few comparables — a
+    category with none falls back to that market band and says so in the detail view.
     A bounded <em>momentum tilt</em> (at most &plusmn;20%) then follows its 7-day TVL change: growing into a
     launch counts for something, shrinking counts against it, and one noisy week never swamps the rest.
     Its <em>launch odds</em> are the empirical share of like-aged protocols that already record a token,
-    adjusted for how its category behaves. <strong>Implied value = TVL &times; multiple &times; momentum &times; odds</strong>.
+    adjusted for how its category behaves — a base-rate index for ranking, not a promise that any
+    given protocol launches. <strong>Implied value = TVL &times; multiple &times; momentum &times; odds</strong>.
     The range beside each value is the P25–P75 band of the category's comparables: when the band is wide,
     the honest answer is a range, not a point. A protocol "records no token" in the snapshot — that is
     DefiLlama's record, not proof it has none.</p>
