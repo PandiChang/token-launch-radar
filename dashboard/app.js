@@ -154,7 +154,7 @@
       [money(r.implied_value_usd), 'expected launch value (rank key)'],
       [money(m.raw_value_usd), 'raw value before odds'],
       [Math.round(m.launch_odds * 100) + '%', 'launch odds (age cohort x category)'],
-      [m.multiple.toFixed(3) + 'x', m.comps === 0 ? 'market-wide FDV/TVL multiple (no comparables in this category)' : 'category FDV/TVL multiple (' + m.comps + (m.comps === 1 ? ' comparable' : ' comparables') + ')'],
+      [m.multiple.toFixed(3) + 'x', m.comps === 0 ? 'market-wide market-cap/TVL multiple (no comparables in this category)' : 'category market-cap/TVL multiple (' + m.comps + (m.comps === 1 ? ' comparable' : ' comparables') + ')'],
       ['x' + m.growth_factor.toFixed(2), '7d TVL momentum tilt (' + (r.change_7d === null ? 'no 7d change reported' : (r.change_7d >= 0 ? '+' : '') + r.change_7d.toFixed(1) + '% in 7 days') + ')'],
       [money(m.value_low_usd) + ' – ' + money(m.value_high_usd), 'P25–P75 value range'],
       [money(r.tvl_usd), 'TVL, ' + (r.age_days === null ? 'age unknown' : r.age_days + ' days tracked')],

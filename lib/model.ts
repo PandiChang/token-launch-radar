@@ -121,7 +121,7 @@ export interface MultipleBand {
   comps: number;
 }
 
-/** FDV/TVL multiples of the snapshot's token-bearing protocols, per category. */
+/** Market-cap/TVL multiples of the snapshot's token-bearing protocols, per category. */
 export function calibrateMultiples(snapshot: Snapshot): Map<string, MultipleBand> {
   const raw: { category: string; m: number }[] = [];
   for (const p of snapshot.protocols) {
@@ -441,9 +441,9 @@ export function farmSteps(row: BoardRow): string[] {
     row.age_days === null
       ? 'DefiLlama gives it no tracking start date, so treat its history as unknown and size the position small.'
       : row.age_days >= 730
-        ? `It has been tracked for ${row.age_days} days without a token, which is exactly the cohort that launches most often.`
+        ? `It has been tracked for ${row.age_days} days and still records no token; older cohorts record a token most often in this snapshot.`
         : row.age_days >= 365
-          ? `It has been tracked for ${row.age_days} days without a token; protocols of this age launch at a middling rate, so the odds rest on its size and category.`
+          ? `It has been tracked for ${row.age_days} days and still records no token; protocols of this age record one at a middling rate, so the odds rest on its size and category.`
           : `It has been tracked for ${row.age_days} days; younger protocols launch less often, so this is a patience position.`;
   const trend =
     row.change_7d === null
@@ -455,7 +455,7 @@ export function farmSteps(row: BoardRow): string[] {
     `Set up: fund one wallet on ${chain} with about $${row.model.farm_cost_usd} plus gas, and use ${row.name}'s official app only. ${ageLine}`,
     `Core position: ${mainAction(row)}. Budget about $${row.model.farm_cost_usd} of capital; gas and fees should stay under 10% of that.`,
     `Stay active: spend ${hoursText(row.model.farm_hours_week)} a week adding small transactions on different days, so the wallet reads as a user, not a one-day airdrop run.${extraChains}`,
-    `Read the odds: this model gives ${row.name} a ${Math.round(row.model.launch_odds * 100)}% launch chance and an expected launch value near ${money(row.implied_value_usd)} (range ${money(row.model.value_low_usd)} to ${money(row.model.value_high_usd)}).${Math.abs(row.model.growth_factor - 1) >= 0.05 ? ` That value already carries a x${row.model.growth_factor.toFixed(2)} momentum tilt from its 7-day TVL move.` : ''} ${trend}`,
+    `Read the odds: this model gives ${row.name} a ${Math.round(row.model.launch_odds * 100)}% base-rate odds index (how often like-aged, like-category protocols already record a token — not a promise it launches) and an expected launch value near ${money(row.implied_value_usd)} (range ${money(row.model.value_low_usd)} to ${money(row.model.value_high_usd)}).${Math.abs(row.model.growth_factor - 1) >= 0.05 ? ` That value already carries a x${row.model.growth_factor.toFixed(2)} momentum tilt from its 7-day TVL move.` : ''} ${trend}`,
     `Risk line: if ${row.name} announces a token with no community allocation, or TVL drops under half of today's ${money(row.tvl_usd)}, withdraw and move the budget to a higher-ranked row.`,
     `Watch for the signal: follow the protocol's own announcements for points, snapshots or a governance vote on tokenomics; when one lands, keep the position open until the snapshot date passes.`,
   ];

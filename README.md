@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/token-radar-01/PandiChang/token-launch-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/PandiChang/token-launch-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-A radar for the next token launch worth farming. It reads the sealed DefiLlama snapshot (758 protocols at $5M+ TVL), finds the ones that record no token yet and are not just a wrapped or re-versioned product of one that does, and ranks them by **expected launch value** — what a launch would plausibly be worth, times the chance it actually happens.
+A radar for the next token launch worth farming. It reads the sealed DefiLlama snapshot (758 protocols at $5M+ TVL), finds the ones that record no token yet and are not just a wrapped or re-versioned product of one that does, and ranks them by **expected launch value** — what a launch would plausibly be worth, times a base-rate odds index from like-aged, like-category protocols.
 
-Most radars rank by a single point estimate of launch FDV. This one refuses to: every row carries the P25–P75 range of its category's comparables, a confidence grade, the dollar cost and weekly hours of farming it, and a plain verdict — **Farm now / Watch / Skip** — with the reason spelled out in the detail view. The board answers the only question a farmer actually has: *which of these is worth my next $200 and my next month of evenings?*
+Most radars rank by a single point estimate of launch market cap. This one refuses to: every row carries the shrunk P25–P75 range of its category's comparables, a confidence grade, the dollar cost and weekly hours of farming it, and a plain verdict — **Farm now / Watch / Skip** — with the reason spelled out in the detail view. The board answers the only question a farmer actually has: *which of these is worth my next $200 and my next month of evenings?*
 
 ## How the model prices a launch (radar-ev1)
 
